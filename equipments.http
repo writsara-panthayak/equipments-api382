@@ -1,0 +1,81 @@
+@host = http://localhost:3000/v1
+
+### อ่านรายการหน้าแรก หน้าละ 3 รายการ ต้องได้ 200
+GET {{host}}/equipments?page=1&limit=3
+
+### กรองด้วย type อย่างเดียว ต้องได้ 200
+GET {{host}}/equipments?type=laptop
+
+### กรองด้วย type และ status พร้อมกัน ต้องได้ 200
+GET {{host}}/equipments?type=camera&status=available
+
+### ค้นหาจากชื่อ (ไม่แยกตัวพิมพ์ใหญ่เล็ก) ต้องได้ 200
+GET {{host}}/equipments/search?q=canon
+
+### อ่านรายตัว ต้องได้ 200
+GET {{host}}/equipments/3
+
+### สร้างรายการใหม่ ต้องได้ 201 และ id = 11
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "กล้อง Fuji X-T5",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 600,
+  "year": 2567
+}
+
+### แก้ราคาอุปกรณ์ชิ้นที่ 3 ต้องได้ 200
+PATCH {{host}}/equipments/3
+Content-Type: application/json
+
+{ "pricePerDay": 60 }
+
+### ลบอุปกรณ์ชิ้นที่ 11 ต้องได้ 204 และไม่มีส่วนเนื้อหา
+DELETE {{host}}/equipments/11
+
+### ---------- กรณีผิดพลาดที่ตั้งใจส่ง ----------
+
+### page = 0 ต้องได้ 400
+GET {{host}}/equipments?page=0
+
+### limit เกินเพดาน ต้องได้ 400
+GET {{host}}/equipments?limit=100
+
+### type ไม่อยู่ในรายการ ต้องได้ 400
+GET {{host}}/equipments?type=tablet
+
+### status ไม่อยู่ในรายการ ต้องได้ 400
+GET {{host}}/equipments?status=lost
+
+### ค้นหาโดยไม่ส่ง q ต้องได้ 400
+GET {{host}}/equipments/search
+
+### id ไม่ใช่ตัวเลข ต้องได้ 400
+GET {{host}}/equipments/abc
+
+### ไม่พบรายการ ต้องได้ 404
+GET {{host}}/equipments/99
+
+### สร้างด้วยข้อมูลผิด (type ผิด, ราคาเกิน, ปีนอกช่วง) ต้องได้ 400
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "ของทดสอบ",
+  "type": "tablet",
+  "status": "available",
+  "pricePerDay": 9999,
+  "year": 2500
+}
+
+### แก้ด้วยค่าผิดชนิด (ส่งราคาเป็นข้อความ) ต้องได้ 400
+PATCH {{host}}/equipments/3
+Content-Type: application/json
+
+{ "pricePerDay": "แพง" }
+
+### ไม่ระบุเวอร์ชัน ต้องได้ 404
+GET http://localhost:3000/equipments/3
