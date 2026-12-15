@@ -79,3 +79,77 @@ Content-Type: application/json
 
 ### ไม่ระบุเวอร์ชัน ต้องได้ 404
 GET http://localhost:3000/equipments/3
+@host = http://localhost:3000/v1
+
+### ทดลองที่ 1: ผิดชนิดและขอบเขต
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "",
+  "type": "unknown_type",
+  "status": "available",
+  "pricePerDay": "แพงมาก",
+  "year": -99
+}
+
+### ทดลองที่ 2: แอบส่ง id และฟิลด์ส่วนเกิน
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "id": 1,
+  "name": "อุปกรณ์แทรกแซงรหัส",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 300,
+  "year": 2567,
+  "isVerified": true
+}
+### R1 page=0 (400, field page)
+GET {{host}}/equipments?page=0
+
+### R2 limit=100 (400, field limit)
+GET {{host}}/equipments?limit=100
+
+### R3 type ไม่อยู่ในรายการ (400, field type)
+GET {{host}}/equipments?type=unknown
+
+### R4 search ว่าง (400)
+GET {{host}}/equipments/search?q=
+
+### R5 POST ไม่ส่ง name และราคาติดลบ (400, 2 errors)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{ "type": "camera", "status": "available", "pricePerDay": -5, "year": 2567 }
+
+### R6 POST status=repair แต่ราคาไม่ใช่ 0 (400, field pricePerDay)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{ "name": "โปรเจกเตอร์เสีย", "type": "projector", "status": "repair", "pricePerDay": 200, "year": 2565 }
+
+### R7 PATCH body ว่าง (400)
+PATCH {{host}}/equipments/3
+Content-Type: application/json
+
+{}
+
+### R8 PATCH ส่งแค่ id (400, 2 errors)
+PATCH {{host}}/equipments/3
+Content-Type: application/json
+
+{ "id": 99 }
+
+### R9 PATCH status=repair พร้อมราคา 100 (400, field pricePerDay)
+PATCH {{host}}/equipments/3
+Content-Type: application/json
+
+{ "status": "repair", "pricePerDay": 100 }
+
+### R10 id ไม่ใช่ตัวเลข (400 แบบ ParseIntPipe ไม่มี errors)
+GET {{host}}/equipments/abc
+
+### R11 ไม่พบรายการ (404)
+GET {{host}}/equipments/99

@@ -36,7 +36,7 @@ export class EquipmentsService {
   }
 
   create(input: Omit<Equipment, 'id'>): Equipment {
-    const item: Equipment = { id: this.nextId++, ...input };
+    const item: Equipment = { ...input, id: this.nextId++ };
     this.items.push(item);
     return item;
   }
